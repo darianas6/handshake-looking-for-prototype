@@ -144,7 +144,12 @@
 
         noPref.onchange = () => {
             likeSearch.disabled = noPref.checked;
-            if (noPref.checked) liked.innerHTML = "";
+            skipSearch.disabled = noPref.checked;
+            skipSearch.style.opacity = noPref.checked ? 0.4 : 1;
+            if (noPref.checked) {
+                liked.innerHTML = "";
+                skipped.innerHTML = "";
+            }
         };
 
         // ----- Locations -----
