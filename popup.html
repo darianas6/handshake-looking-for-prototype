@@ -5,7 +5,7 @@
 <p>What are you looking for right now?</p>
 <button onclick="this.classList.toggle('selected')">Part-time job</button>
 <button onclick="this.classList.toggle('selected')">Full-time job</button>
-<button onclick="this.classList.toggle('selected')">Internship</button>
+<button id="internButton" onclick="this.classList.toggle('selected')">Internship</button>
 <button onclick="this.classList.toggle('selected')">Campus job</button>
 <button onclick="this.classList.toggle('selected')">Networking and Inspiration</button>
 
@@ -63,7 +63,11 @@
 
     function filterRoles() {
         const text = roleSearch.value.toLowerCase();
-        [...roleList.children].forEach(b => b.hidden = !b.textContent.toLowerCase().includes(text));
+        const internOnly = internButton.classList.contains("selected")
+            && document.querySelectorAll("body > button.selected").length === 1;
+        [...roleList.children].forEach(b => b.hidden =
+            !b.textContent.toLowerCase().includes(text)
+            || (internOnly && !b.textContent.includes("Intern")));
     }
 
     roleSearch.oninput = filterRoles;
@@ -71,6 +75,9 @@
     selectAll.onclick = () => {
         [...roleList.children].filter(b => !b.hidden).forEach(b => b.classList.add("selected"));
     };
+
+    document.querySelectorAll("body > button").forEach(b => b.addEventListener("click", filterRoles));
+
 </script>
 
 
