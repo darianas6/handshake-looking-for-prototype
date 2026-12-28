@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Looking for</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            background: #b5b5b5;
+            padding: 40px 16px;
+        }
+
+        body {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 40px;
+            background: white;
+            border-radius: 16px;
+            font-family: Arial, sans-serif;
+            color: #111;
+        }
+
+        h2 {
+            font-size: 26px;
+            margin-top: 0;
+        }
+
+        p {
+            margin: 24px 0 8px;
+        }
+
+        button {
+            font: inherit;
+            font-size: 14px;
+            background: white;
+            color: #111;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 9px 14px;
+            margin: 0 4px 8px 0;
+            cursor: pointer;
+        }
+
+        button.selected {
+            background: #eaeaea;
+            border-color: #ccc;
+        }
+
+        input:not([type="checkbox"]) {
+            width: 100%;
+            padding: 14px;
+            font: inherit;
+            border: 1px solid #777;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        body>p:last-of-type {
+            text-align: right;
+            margin-top: 40px;
+        }
+
+        #cancel,
+        #save {
+            padding: 14px 24px;
+            font-weight: bold;
+        }
+
+        #save {
+            background: #0f1f22;
+            color: white;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body.viewing> :not(#profileView) {
+            display: none !important;
+        }
+
+        body.viewing {
+            max-width: 560px;
+            padding: 24px;
+        }
+
+        #profileHeader {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        #profileHeader h2 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        #editProfile {
+            border: 0;
+            font-size: 18px;
+            margin: 0;
+            padding: 4px;
+        }
+
+        #profileGroups {
+            display: flex;
+            flex-wrap: wrap;
+            row-gap: 12px;
+        }
+
+        #profileGroups>div {
+            flex: 1 1 200px;
+        }
+
+        #profileGroups>div+div {
+            border-left: 1px solid #ddd;
+            margin-left: 16px;
+            padding-left: 16px;
+        }
+
+        #profileGroups h4 {
+            font-size: 13px;
+            font-weight: normal;
+            color: #555;
+            margin: 10px 0 6px;
+        }
+
+        #profileGroups h4:first-child {
+            margin-top: 0;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #dcc7fb;
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-size: 13px;
+            margin: 0 4px 4px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Looking for</h2>
+    <p>Changes you make here will also update your career interests, which we (and employers) use to match you with
+        opportunities.</p>
+    <p>What are you looking for right now?</p>
+    <button onclick="this.classList.toggle('selected')">Part-time job</button>
+    <button onclick="this.classList.toggle('selected')">Full-time job</button>
+    <button id="internButton" onclick="this.classList.toggle('selected')">Internship</button>
+    <button id="campusButton" onclick="this.classList.toggle('selected')">Campus job</button>
+    <button id="networkButton" onclick="this.classList.toggle('selected')">Networking and Inspiration</button>
+
+    <div id="networkSection" hidden>
+        <h3>Networking and inspiration</h3>
+        <p>Industries you want to explore</p>
+        <input id="netSearch" list="industryList" placeholder="Search industries">
+        <div id="netPicked"></div>
+    </div>
+
+    <div id="jobSection">
+        <h3>Job search</h3>
+        <div id="majorSection">
+            <p>Major</p>
+            <input id="search" list="majorList" placeholder="Search majors">
+            <datalist id="majorList"></datalist>
+            <div id="picked"></div>
+        </div>
+
+        <div id="roleSection" hidden>
+            <p>Recommended roles</p>
+            <input id="roleSearch" placeholder="Search roles">
+            <button id="selectAll">Select all</button>
+            <div id="roleList"></div>
+        </div>
+
+        <p>Top industries (up to 3)</p>
+        <label><input type="checkbox" id="noPref"> No preference</label><br>
+        <input id="likeSearch" list="industryList" placeholder="Search industries">
+        <div id="liked"></div>
+
+        <p>Exclude industries</p>
+        <input id="skipSearch" list="industryList" placeholder="Search industries to exclude">
+        <div id="skipped"></div>
+
+        <datalist id="industryList"></datalist>
+
+        <p>Locations</p>
+        <input id="placeSearch" list="placeList" placeholder="Search city, state or country">
+        <datalist id="placeList"></datalist>
+        <div id="places"></div>
+    </div>
+
+    <p>
+        <button type="button" id="cancel">Cancel</button>
+        <button type="button" id="save">Save</button>
+    </p>
+
+    <div id="profileView" hidden>
+        <div id="profileHeader">
+            <h2>Looking for</h2>
+            <button type="button" id="editProfile" aria-label="Edit">✎</button>
+        </div>
+        <div id="profileGroups"></div>
+    </div>
+
+    <script>
+        // ----- Sample data -----
+        const majors = ["Computer Science", "Marketing", "Finance", "Nursing", "Psychology", "Mechanical Engineering"];
+
+        const rolesByMajor = {
+            "Computer Science": ["Software Engineer", "Backend Developer", "Frontend Developer", "Data Analyst", "Cybersecurity Analyst", "Software Engineer Intern", "Data Science Intern", "IT Intern"],
+            "Marketing": ["Marketing Coordinator", "Social Media Manager", "Content Strategist", "Brand Associate", "SEO Specialist", "Marketing Intern", "Social Media Intern", "Public Relations Intern"],
+            "Finance": ["Financial Analyst", "Investment Analyst", "Accountant", "Loan Officer", "Risk Analyst", "Finance Intern", "Accounting Intern", "Banking Intern"],
+            "Nursing": ["Registered Nurse", "Pediatric Nurse", "Emergency Room Nurse", "ICU Nurse", "Home Health Nurse", "Nursing Intern", "Patient Care Intern", "Public Health Intern"],
+            "Psychology": ["Behavior Technician", "Case Manager", "Research Assistant", "Human Resources Coordinator", "Mental Health Technician", "Psychology Research Intern", "Human Resources Intern", "Counseling Intern"],
+            "Mechanical Engineering": ["Mechanical Engineer", "Design Engineer", "Manufacturing Engineer", "Quality Engineer", "Test Engineer", "Mechanical Engineering Intern", "Product Design Intern", "Manufacturing Intern"]
+        };
+
+        const campusRoles = ["UCF Library Assistant", "UCF Peer Tutor", "UCF Front Desk Assistant", "UCF IT Help Desk", "UCF Recreation Center Staff", "UCF Undergraduate Research Assistant"];
+
+        const industries = ["Technology", "Healthcare", "Education", "Finance", "Retail", "Government", "Manufacturing", "Construction", "Transportation", "Energy", "Agriculture", "Real Estate", "Hospitality", "Media and Entertainment", "Nonprofit", "Telecommunications", "Aerospace", "Legal Services", "Consulting", "Insurance", "Defense"];
+
+        const locations = ["United States", "Orlando, FL", "Miami, FL", "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"];
+
+        // ----- Majors -----
+        majors.forEach(m => majorList.append(new Option(m)));
+
+        search.onchange = () => {
+            if (!majors.includes(search.value)) return;
+            if (picked.textContent.includes(search.value)) return;
+            const chip = document.createElement("button");
+            chip.textContent = search.value + " ✕";
+            chip.onclick = () => { chip.remove(); showRoles(); };
+            picked.append(chip);
+            showRoles();
+            search.value = "";
+        };
+
+        // ----- Roles -----
+        function showRoles() {
+            const names = [...picked.children].map(chip => chip.textContent.replace(" ✕", ""));
+            const campus = campusButton.classList.contains("selected");
+            const onlyCampus = campus && document.querySelectorAll("body > button.selected").length === 1;
+            const network = networkButton.classList.contains("selected");
+            const networkOnly = network && document.querySelectorAll("body > button.selected").length === 1;
+            networkSection.hidden = !network;
+            jobSection.hidden = networkOnly;
+            roleSection.hidden = names.length === 0 && !campus;
+
+            // remember which roles were already selected
+            const chosen = [...roleList.querySelectorAll(".selected")].map(b => b.textContent);
+            roleList.innerHTML = "";
+
+            let list = names.flatMap(name => rolesByMajor[name]);
+            if (campus) list = onlyCampus ? campusRoles : [...campusRoles, ...list];
+            list.forEach(role => {
+                const button = document.createElement("button");
+                button.textContent = role;
+                if (chosen.includes(role)) button.classList.add("selected");
+                button.onclick = () => button.classList.toggle("selected");
+                roleList.append(button);
+            });
+            filterRoles();
+        }
+
+        function filterRoles() {
+            const text = roleSearch.value.toLowerCase();
+            const selected = [...document.querySelectorAll("body > button.selected")].map(b => b.textContent);
+            const intern = selected.includes("Internship");
+            const regular = selected.includes("Full-time job") || selected.includes("Part-time job");
+
+            [...roleList.children].forEach(b => {
+                const isIntern = b.textContent.includes("Intern");
+                const isCampus = campusRoles.includes(b.textContent);
+                b.hidden = !b.textContent.toLowerCase().includes(text)
+                    || (intern && !regular && !isIntern && !isCampus)
+                    || (regular && !intern && isIntern);
+                if (b.hidden && !text) b.classList.remove("selected");
+            });
+        }
+
+        roleSearch.oninput = filterRoles;
+
+        selectAll.onclick = () => {
+            const visible = [...roleList.children].filter(b => !b.hidden);
+            const allSelected = visible.every(b => b.classList.contains("selected"));
+            visible.forEach(b => b.classList.toggle("selected", !allSelected));
+            selectAll.textContent = allSelected ? "Select all" : "Deselect all";
+        };
+
+        document.querySelectorAll("body > button").forEach(b => b.addEventListener("click", showRoles));
+
+        // ----- Industries -----
+        industries.forEach(i => industryList.append(new Option(i)));
+
+        function setupPicker(input, box, limit) {
+            input.onchange = () => {
+                const value = input.value;
+                if (!industries.includes(value)) return;
+                input.value = "";
+                if ((liked.textContent + skipped.textContent).includes(value)) return;
+                if (box.children.length >= limit) return alert("You can pick up to " + limit + ".");
+                const chip = document.createElement("button");
+                chip.textContent = value + " ✕";
+                chip.onclick = () => chip.remove();
+                box.append(chip);
+            };
+        }
+
+        setupPicker(likeSearch, liked, 3);
+        setupPicker(skipSearch, skipped, Infinity);
+
+        noPref.onchange = () => {
+            likeSearch.disabled = noPref.checked;
+            skipSearch.disabled = noPref.checked;
+            skipSearch.style.opacity = noPref.checked ? 0.4 : 1;
+            if (noPref.checked) {
+                liked.innerHTML = "";
+                skipped.innerHTML = "";
+            }
+        };
+
+        // ----- Networking industries -----
+        netSearch.onchange = () => {
+            const value = netSearch.value;
+            if (!industries.includes(value)) return;
+            netSearch.value = "";
+            if (netPicked.textContent.includes(value)) return;
+            const chip = document.createElement("button");
+            chip.textContent = value + " ✕";
+            chip.onclick = () => chip.remove();
+            netPicked.append(chip);
+        };
+
+        // ----- Locations -----
+        locations.forEach(place => placeList.append(new Option(place)));
+
+        placeSearch.onchange = () => {
+            if (!locations.includes(placeSearch.value)) return;
+            if ([...places.children].some(c => c.textContent === placeSearch.value + " ✕")) return;
+            if (placeSearch.value === "United States") {
+                places.innerHTML = "";
+            } else if (places.textContent.includes("United States")) {
+                alert("You already selected all of the United States.");
+                placeSearch.value = "";
+                return;
+            }
+            const chip = document.createElement("button");
+            chip.textContent = placeSearch.value + " ✕";
+            chip.onclick = () => chip.remove();
+            places.append(chip);
+            placeSearch.value = "";
+        };
+
+        // ----- Cancel and Save -----
+        let hasSaved = false;
+
+        // the words on each pick, without the ✕
+        const textsOf = items => [...items].map(x => x.textContent.replace(" ✕", ""));
+
+        function addGroup(column, title, items) {
+            if (items.length === 0) return;
+            const heading = document.createElement("h4");
+            heading.textContent = title;
+            column.append(heading);
+            items.forEach(text => {
+                const tag = document.createElement("span");
+                tag.className = "tag";
+                tag.textContent = text;
+                column.append(tag);
+            });
+        }
+
+        function showProfile(on) {
+            profileView.hidden = !on;
+            document.body.classList.toggle("viewing", on);
+        }
+
+        save.onclick = () => {
+            const types = textsOf(document.querySelectorAll("body > button.selected"));
+            profileGroups.innerHTML = "";
+
+            const jobColumn = document.createElement("div");
+            const netColumn = document.createElement("div");
+
+            addGroup(jobColumn, "Job type", types.filter(t => t !== "Networking and Inspiration"));
+            if (!jobSection.hidden) {
+                if (!roleSection.hidden) {
+                    addGroup(jobColumn, "Roles", textsOf([...roleList.querySelectorAll(".selected")].filter(b => !b.hidden)));
+                }
+                addGroup(jobColumn, "Industries", noPref.checked ? ["Open to any industry"] : textsOf(liked.children));
+                addGroup(jobColumn, "Locations", textsOf(places.children));
+            }
+            if (!networkSection.hidden) {
+                const picks = textsOf(netPicked.children);
+                addGroup(netColumn, "Networking and inspiration", picks.length ? picks : ["Open to networking"]);
+            }
+
+            [jobColumn, netColumn].forEach(column => {
+                if (column.children.length) profileGroups.append(column);
+            });
+            if (!profileGroups.children.length) profileGroups.textContent = "Nothing selected yet.";
+
+            hasSaved = true;
+            showProfile(true);
+        };
+
+        cancel.onclick = () => hasSaved ? showProfile(true) : location.reload();
+        editProfile.onclick = () => showProfile(false);
+    </script>
+</body>
+
+</html>
