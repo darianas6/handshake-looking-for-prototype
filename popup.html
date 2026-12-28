@@ -33,6 +33,7 @@
         chip.textContent = search.value + " ✕";
         chip.onclick = () => chip.remove();
         picked.append(chip);
+        showRoles();
         search.value = "";
     };
 
