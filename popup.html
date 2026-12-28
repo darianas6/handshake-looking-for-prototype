@@ -93,6 +93,13 @@
     <button id="campusButton" onclick="this.classList.toggle('selected')">Campus job</button>
     <button id="networkButton" onclick="this.classList.toggle('selected')">Networking and Inspiration</button>
 
+    <div id="networkSection" hidden>
+        <h3>Networking and inspiration</h3>
+        <p>Industries you want to explore</p>
+        <input id="netSearch" list="industryList" placeholder="Search industries">
+        <div id="netPicked"></div>
+    </div>
+
     <div id="jobSection">
         <h3>Job search</h3>
         <div id="majorSection">
@@ -120,19 +127,11 @@
 
         <datalist id="industryList"></datalist>
 
+        <p>Locations</p>
+        <input id="placeSearch" list="placeList" placeholder="Search city, state or country">
+        <datalist id="placeList"></datalist>
+        <div id="places"></div>
     </div>
-
-    <div id="networkSection" hidden>
-        <h3>Networking and inspiration</h3>
-        <p>Industries you want to explore</p>
-        <input id="netSearch" list="industryList" placeholder="Search industries">
-        <div id="netPicked"></div>
-    </div>
-
-    <p>Locations</p>
-    <input id="placeSearch" list="placeList" placeholder="Search city, state or country">
-    <datalist id="placeList"></datalist>
-    <div id="places"></div>
 
     <p>
         <button type="button" id="cancel">Cancel</button>
