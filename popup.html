@@ -6,10 +6,80 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Looking for</title>
     <style>
-        .selected {
-            background: black;
+        <style>* {
+            box-sizing: border-box;
+        }
+
+        html {
+            background: #b5b5b5;
+            padding: 40px 16px;
+        }
+
+        body {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 40px;
+            background: white;
+            border-radius: 16px;
+            font-family: Arial, sans-serif;
+            color: #111;
+        }
+
+        h2 {
+            font-size: 26px;
+            margin-top: 0;
+        }
+
+        p {
+            margin: 24px 0 8px;
+        }
+
+        button {
+            font: inherit;
+            font-size: 14px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 9px 14px;
+            margin: 0 4px 8px 0;
+            cursor: pointer;
+        }
+
+        button.selected {
+            background: #0f1f22;
+            color: white;
+            border-color: #0f1f22;
+        }
+
+        input:not([type="checkbox"]) {
+            width: 100%;
+            padding: 14px;
+            font: inherit;
+            border: 1px solid #777;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        body>p:last-of-type {
+            text-align: right;
+            margin-top: 40px;
+        }
+
+        #cancel,
+        #save {
+            padding: 14px 24px;
+            font-weight: bold;
+        }
+
+        #save {
+            background: #0f1f22;
             color: white;
         }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
     </style>
 </head>
 
