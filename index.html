@@ -4,25 +4,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Looking for</title>
+    <title>Profile: Looking for prototype</title>
     <style>
         * {
             box-sizing: border-box;
         }
 
-        html {
-            background: #b5b5b5;
-            padding: 40px 16px;
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #111;
+            background: white;
+            font-size: 14px;
         }
 
-        body {
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .3);
+            overflow: auto;
+            padding: 40px 12px;
+            z-index: 5;
+        }
+
+        #box {
+            position: relative;
             max-width: 640px;
             margin: 0 auto;
             padding: 40px;
             background: white;
             border-radius: 16px;
-            font-family: Arial, sans-serif;
-            color: #111;
+        }
+
+        #closeBox {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            border: 0;
+            font-size: 20px;
         }
 
         h2 {
@@ -60,7 +79,7 @@
             margin-bottom: 8px;
         }
 
-        body>p:last-of-type {
+        #box>p:last-of-type {
             text-align: right;
             margin-top: 40px;
         }
@@ -78,15 +97,6 @@
 
         [hidden] {
             display: none !important;
-        }
-
-        body.viewing> :not(#profileView) {
-            display: none !important;
-        }
-
-        body.viewing {
-            max-width: 560px;
-            padding: 24px;
         }
 
         #profileHeader {
@@ -143,71 +153,252 @@
             font-size: 13px;
             margin: 0 4px 4px 0;
         }
+
+        .page {
+            display: grid;
+            min-height: 100vh;
+            grid-template-columns: 180px 270px minmax(0, 1fr) 270px;
+            grid-template-rows: 46px 1fr;
+            grid-template-areas: "nav top top top" "nav card main people";
+        }
+
+        nav {
+            grid-area: nav;
+            border-right: 1px solid #ddd;
+            background: #fcfcfc;
+            padding: 12px 16px;
+        }
+
+        nav div {
+            padding: 8px 0;
+        }
+
+        .logo {
+            display: inline-block;
+            background: #d9fb6b;
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-weight: bold;
+            font-style: italic;
+        }
+
+        header {
+            grid-area: top;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 18px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .label {
+            background: #fff1b8;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .card {
+            grid-area: card;
+            border-right: 1px solid #ddd;
+            padding: 22px;
+        }
+
+        main {
+            grid-area: main;
+            border-right: 1px solid #ddd;
+            padding: 0 22px;
+        }
+
+        .people {
+            grid-area: people;
+            padding: 22px;
+        }
+
+        .avatar {
+            display: inline-flex;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #eee;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .tabs {
+            border-bottom: 1px solid #ddd;
+            padding: 18px 0 12px;
+            margin: 0 -22px;
+            padding-left: 22px;
+            font-weight: bold;
+        }
+
+        section {
+            padding: 20px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        section h2 {
+            font-size: 20px;
+            margin: 0 0 14px;
+        }
+
+        .skill {
+            display: inline-block;
+            background: #eee;
+            border-radius: 7px;
+            padding: 6px 10px;
+            margin: 0 4px 4px 0;
+        }
+
+        .person {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .person .avatar {
+            width: 40px;
+            height: 40px;
+        }
+
+        @media (max-width: 1000px) {
+            .page {
+                display: block;
+            }
+
+            nav {
+                display: none;
+            }
+
+            header {
+                padding: 12px;
+            }
+
+            #box {
+                padding: 24px;
+            }
+        }
     </style>
 </head>
 
 <body>
-    <h2>Looking for</h2>
-    <p>Changes you make here will also update your career interests, which we (and employers) use to match you with
-        opportunities.</p>
-    <p>What are you looking for right now?</p>
-    <button onclick="this.classList.toggle('selected')">Part-time job</button>
-    <button onclick="this.classList.toggle('selected')">Full-time job</button>
-    <button id="internButton" onclick="this.classList.toggle('selected')">Internship</button>
-    <button id="campusButton" onclick="this.classList.toggle('selected')">Campus job</button>
-    <button id="networkButton" onclick="this.classList.toggle('selected')">Networking and Inspiration</button>
-
-    <div id="networkSection" hidden>
-        <h3>Networking and inspiration</h3>
-        <p>Industries you want to explore</p>
-        <input id="netSearch" list="industryList" placeholder="Search industries">
-        <div id="netPicked"></div>
+    <div class="page">
+        <nav><span class="logo">H</span>
+            <div>Home</div>
+            <div>Jobs</div>
+            <div>Career center</div>
+            <div>Jobs toolkit</div>
+            <hr>
+            <div>Inbox</div>
+            <div>Events</div>
+            <div>People</div>
+            <div>Employers</div>
+            <div>Feed</div>
+            <hr>
+            <div>AI Skills Studio</div>
+            <div>Showcase</div>
+        </nav>
+        <header><b>Profile</b><span class="label">Prototype with made-up data</span></header>
+        <aside class="card">
+            <span class="avatar">AR</span>
+            <h2>Alex Rivera</h2>
+            <p>0 followers • 0 following</p>
+            <hr>
+            <p>Palm Ridge University · Computer Science BS</p>
+            <p>Orlando, FL</p>
+            <hr>
+            <b>Links</b>
+            <p>LinkedIn</p>
+            <p>Github</p>
+        </aside>
+        <main>
+            <div class="tabs">Overview</div>
+            <section>
+                <div id="profileHeader">
+                    <h2>Looking for</h2><button type="button" id="editProfile" aria-label="Edit">✎</button>
+                </div>
+                <div id="profileGroups">Nothing selected yet.</div>
+            </section>
+            <section>
+                <h2>About</h2>
+                <p>Computer Science student who enjoys tutoring and building projects with others.</p>
+            </section>
+            <section>
+                <h2>Skills</h2><span class="skill">Peer Tutoring</span><span class="skill">Research</span><span
+                    class="skill">Python</span><span class="skill">Public Speaking</span><span class="skill">Problem
+                    Solving</span>
+            </section>
+        </main>
+        <aside class="people">
+            <h3>People you might know</h3>
+            <div class="person"><span class="avatar">JL</span><b>Jordan Lee</b></div>
+            <div class="person"><span class="avatar">PN</span><b>Priya Nair</b></div>
+            <div class="person"><span class="avatar">MB</span><b>Marcus Bell</b></div>
+        </aside>
     </div>
 
-    <div id="jobSection">
-        <h3>Job search</h3>
-        <div id="majorSection">
-            <p>Major</p>
-            <input id="search" list="majorList" placeholder="Search majors">
-            <datalist id="majorList"></datalist>
-            <div id="picked"></div>
-        </div>
-
-        <div id="roleSection" hidden>
-            <p>Recommended roles</p>
-            <input id="roleSearch" placeholder="Search roles">
-            <button id="selectAll">Select all</button>
-            <div id="roleList"></div>
-        </div>
-
-        <p>Top industries (up to 3)</p>
-        <label><input type="checkbox" id="noPref"> No preference</label><br>
-        <input id="likeSearch" list="industryList" placeholder="Search industries">
-        <div id="liked"></div>
-
-        <p>Exclude industries</p>
-        <input id="skipSearch" list="industryList" placeholder="Search industries to exclude">
-        <div id="skipped"></div>
-
-        <datalist id="industryList"></datalist>
-
-        <p>Locations</p>
-        <input id="placeSearch" list="placeList" placeholder="Search city, state or country">
-        <datalist id="placeList"></datalist>
-        <div id="places"></div>
-    </div>
-
-    <p>
-        <button type="button" id="cancel">Cancel</button>
-        <button type="button" id="save">Save</button>
-    </p>
-
-    <div id="profileView" hidden>
-        <div id="profileHeader">
+    <div id="overlay" hidden>
+        <div id="box">
+            <button type="button" id="closeBox" aria-label="Close">✕</button>
             <h2>Looking for</h2>
-            <button type="button" id="editProfile" aria-label="Edit">✎</button>
+            <p>Changes you make here will also update your career interests, which we (and employers) use to match you
+                with opportunities.</p>
+            <p>What are you looking for right now?</p>
+            <button onclick="this.classList.toggle('selected')">Part-time job</button>
+            <button onclick="this.classList.toggle('selected')">Full-time job</button>
+            <button id="internButton" onclick="this.classList.toggle('selected')">Internship</button>
+            <button id="campusButton" onclick="this.classList.toggle('selected')">Campus job</button>
+            <button id="networkButton" onclick="this.classList.toggle('selected')">Networking and Inspiration</button>
+
+            <div id="networkSection" hidden>
+                <h3>Networking and inspiration</h3>
+                <p>Industries you want to explore</p>
+                <input id="netSearch" list="industryList" placeholder="Search industries">
+                <div id="netPicked"></div>
+            </div>
+
+            <div id="jobSection">
+                <h3>Job search</h3>
+                <div id="majorSection">
+                    <p>Major</p>
+                    <input id="search" list="majorList" placeholder="Search majors">
+                    <datalist id="majorList"></datalist>
+                    <div id="picked"></div>
+                </div>
+
+                <div id="roleSection" hidden>
+                    <p>Recommended roles</p>
+                    <input id="roleSearch" placeholder="Search roles">
+                    <button id="selectAll">Select all</button>
+                    <div id="roleList"></div>
+                </div>
+
+                <p>Top industries (up to 3)</p>
+                <label><input type="checkbox" id="noPref"> No preference</label><br>
+                <input id="likeSearch" list="industryList" placeholder="Search industries">
+                <div id="liked"></div>
+
+                <p>Exclude industries</p>
+                <input id="skipSearch" list="industryList" placeholder="Search industries to exclude">
+                <div id="skipped"></div>
+
+                <datalist id="industryList"></datalist>
+
+                <p>Locations</p>
+                <input id="placeSearch" list="placeList" placeholder="Search city, state or country">
+                <datalist id="placeList"></datalist>
+                <div id="places"></div>
+            </div>
+
+            <p>
+                <button type="button" id="cancel">Cancel</button>
+                <button type="button" id="save">Save</button>
+            </p>
+
         </div>
-        <div id="profileGroups"></div>
     </div>
 
     <script>
@@ -223,7 +414,7 @@
             "Mechanical Engineering": ["Mechanical Engineer", "Design Engineer", "Manufacturing Engineer", "Quality Engineer", "Test Engineer", "Mechanical Engineering Intern", "Product Design Intern", "Manufacturing Intern"]
         };
 
-        const campusRoles = ["UCF Library Assistant", "UCF Peer Tutor", "UCF Front Desk Assistant", "UCF IT Help Desk", "UCF Recreation Center Staff", "UCF Undergraduate Research Assistant"];
+        const campusRoles = ["PRU Library Assistant", "PRU Peer Tutor", "PRU Front Desk Assistant", "PRU IT Help Desk", "PRU Recreation Center Staff", "PRU Undergraduate Research Assistant"];
 
         const industries = ["Technology", "Healthcare", "Education", "Finance", "Retail", "Government", "Manufacturing", "Construction", "Transportation", "Energy", "Agriculture", "Real Estate", "Hospitality", "Media and Entertainment", "Nonprofit", "Telecommunications", "Aerospace", "Legal Services", "Consulting", "Insurance", "Defense"];
 
@@ -247,9 +438,9 @@
         function showRoles() {
             const names = [...picked.children].map(chip => chip.textContent.replace(" ✕", ""));
             const campus = campusButton.classList.contains("selected");
-            const onlyCampus = campus && document.querySelectorAll("body > button.selected").length === 1;
+            const onlyCampus = campus && document.querySelectorAll("#box > button:not(#closeBox).selected").length === 1;
             const network = networkButton.classList.contains("selected");
-            const networkOnly = network && document.querySelectorAll("body > button.selected").length === 1;
+            const networkOnly = network && document.querySelectorAll("#box > button:not(#closeBox).selected").length === 1;
             networkSection.hidden = !network;
             jobSection.hidden = networkOnly;
             roleSection.hidden = names.length === 0 && !campus;
@@ -272,7 +463,7 @@
 
         function filterRoles() {
             const text = roleSearch.value.toLowerCase();
-            const selected = [...document.querySelectorAll("body > button.selected")].map(b => b.textContent);
+            const selected = [...document.querySelectorAll("#box > button:not(#closeBox).selected")].map(b => b.textContent);
             const intern = selected.includes("Internship");
             const regular = selected.includes("Full-time job") || selected.includes("Part-time job");
 
@@ -295,7 +486,7 @@
             selectAll.textContent = allSelected ? "Select all" : "Deselect all";
         };
 
-        document.querySelectorAll("body > button").forEach(b => b.addEventListener("click", showRoles));
+        document.querySelectorAll("#box > button:not(#closeBox)").forEach(b => b.addEventListener("click", showRoles));
 
         // ----- Industries -----
         industries.forEach(i => industryList.append(new Option(i)));
@@ -379,12 +570,11 @@
         }
 
         function showProfile(on) {
-            profileView.hidden = !on;
-            document.body.classList.toggle("viewing", on);
+            overlay.hidden = on;
         }
 
         save.onclick = () => {
-            const types = textsOf(document.querySelectorAll("body > button.selected"));
+            const types = textsOf(document.querySelectorAll("#box > button:not(#closeBox).selected"));
             profileGroups.innerHTML = "";
 
             const jobColumn = document.createElement("div");
@@ -413,6 +603,7 @@
         };
 
         cancel.onclick = () => hasSaved ? showProfile(true) : location.reload();
+        closeBox.onclick = () => cancel.onclick();
         editProfile.onclick = () => showProfile(false);
     </script>
 </body>
