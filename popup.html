@@ -67,11 +67,12 @@
             "Psychology": ["Behavior Technician", "Case Manager", "Research Assistant", "Human Resources Coordinator", "Mental Health Technician", "Psychology Research Intern", "Human Resources Intern", "Counseling Intern"],
             "Mechanical Engineering": ["Mechanical Engineer", "Design Engineer", "Manufacturing Engineer", "Quality Engineer", "Test Engineer", "Mechanical Engineering Intern", "Product Design Intern", "Manufacturing Intern"]
         };
+
         const campusRoles = ["UCF Library Assistant", "UCF Peer Tutor", "UCF Front Desk Assistant", "UCF IT Help Desk", "UCF Recreation Center Staff", "UCF Undergraduate Research Assistant"];
 
         const industries = ["Technology", "Healthcare", "Education", "Finance", "Retail", "Government", "Manufacturing", "Construction", "Transportation", "Energy", "Agriculture", "Real Estate", "Hospitality", "Media and Entertainment", "Nonprofit", "Telecommunications", "Aerospace", "Legal Services", "Consulting", "Insurance"];
 
-        const locations = ["United States", "Florida", "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"];
+        const locations = ["United States", "Orlando, FL", "Miami, FL", "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"];
 
         // ----- Majors -----
         majors.forEach(m => majorList.append(new Option(m)));
@@ -112,16 +113,18 @@
 
         function filterRoles() {
             const text = roleSearch.value.toLowerCase();
-            const internOnly = internButton.classList.contains("selected")
-                && document.querySelectorAll("body > button.selected").length === 1;
             const selected = [...document.querySelectorAll("body > button.selected")].map(b => b.textContent);
-            const hideIntern = (selected.includes("Full-time job") || selected.includes("Part-time job"))
-                && !selected.includes("Internship");
-            [...roleList.children].forEach(b => b.hidden =
-                !b.textContent.toLowerCase().includes(text)
-                || (internOnly && !b.textContent.includes("Intern"))
-                || (hideIntern && b.textContent.includes("Intern")));
-            [...roleList.children].forEach(b => { if (b.hidden && !roleSearch.value) b.classList.remove("selected"); });
+            const intern = selected.includes("Internship");
+            const regular = selected.includes("Full-time job") || selected.includes("Part-time job");
+
+            [...roleList.children].forEach(b => {
+                const isIntern = b.textContent.includes("Intern");
+                const isCampus = campusRoles.includes(b.textContent);
+                b.hidden = !b.textContent.toLowerCase().includes(text)
+                    || (intern && !regular && !isIntern && !isCampus)
+                    || (regular && !intern && isIntern);
+                if (b.hidden && !text) b.classList.remove("selected");
+            });
         }
 
         roleSearch.oninput = filterRoles;
