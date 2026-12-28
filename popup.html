@@ -79,6 +79,28 @@
         [hidden] {
             display: none !important;
         }
+
+        body.viewing> :not(#profileView) {
+            display: none !important;
+        }
+
+        #profileHeader {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #profileGroups h4 {
+            margin: 20px 0 8px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #dcc7fb;
+            border-radius: 8px;
+            padding: 9px 14px;
+            margin: 0 6px 8px 0;
+        }
     </style>
 </head>
 
@@ -137,6 +159,14 @@
         <button type="button" id="cancel">Cancel</button>
         <button type="button" id="save">Save</button>
     </p>
+
+    <div id="profileView" hidden>
+        <div id="profileHeader">
+            <h2>Looking for</h2>
+            <button type="button" id="editProfile">✎ Edit</button>
+        </div>
+        <div id="profileGroups"></div>
+    </div>
 
     <script>
         // ----- Sample data -----
@@ -288,8 +318,50 @@
         };
 
         // ----- Cancel and Save -----
-        save.onclick = () => alert("Your choices were saved!");
-        cancel.onclick = () => location.reload();
+        let hasSaved = false;
+
+        // the words on each pick, without the ✕
+        const textsOf = items => [...items].map(x => x.textContent.replace(" ✕", ""));
+
+        function addGroup(title, items) {
+            if (items.length === 0) return;
+            const heading = document.createElement("h4");
+            heading.textContent = title;
+            profileGroups.append(heading);
+            items.forEach(text => {
+                const tag = document.createElement("span");
+                tag.className = "tag";
+                tag.textContent = text;
+                profileGroups.append(tag);
+            });
+        }
+
+        function showProfile(on) {
+            profileView.hidden = !on;
+            document.body.classList.toggle("viewing", on);
+        }
+
+        save.onclick = () => {
+            const types = textsOf(document.querySelectorAll("body > button.selected"));
+            profileGroups.innerHTML = "";
+
+            addGroup("Job type", types.filter(t => t !== "Networking and Inspiration"));
+            if (!networkSection.hidden) addGroup("Networking and inspiration", textsOf(netPicked.children));
+            if (!jobSection.hidden) {
+                if (!roleSection.hidden) {
+                    addGroup("Roles", textsOf([...roleList.querySelectorAll(".selected")].filter(b => !b.hidden)));
+                }
+                addGroup("Industries", noPref.checked ? ["Open to any industry"] : textsOf(liked.children));
+                addGroup("Locations", textsOf(places.children));
+            }
+            if (!profileGroups.children.length) profileGroups.textContent = "Nothing selected yet.";
+
+            hasSaved = true;
+            showProfile(true);
+        };
+
+        cancel.onclick = () => hasSaved ? showProfile(true) : location.reload();
+        editProfile.onclick = () => showProfile(false);
     </script>
 </body>
 
