@@ -114,9 +114,14 @@
             const text = roleSearch.value.toLowerCase();
             const internOnly = internButton.classList.contains("selected")
                 && document.querySelectorAll("body > button.selected").length === 1;
+            const selected = [...document.querySelectorAll("body > button.selected")].map(b => b.textContent);
+            const hideIntern = (selected.includes("Full-time job") || selected.includes("Part-time job"))
+                && !selected.includes("Internship");
             [...roleList.children].forEach(b => b.hidden =
                 !b.textContent.toLowerCase().includes(text)
-                || (internOnly && !b.textContent.includes("Intern")));
+                || (internOnly && !b.textContent.includes("Intern"))
+                || (hideIntern && b.textContent.includes("Intern")));
+            [...roleList.children].forEach(b => { if (b.hidden && !roleSearch.value) b.classList.remove("selected"); });
         }
 
         roleSearch.oninput = filterRoles;
