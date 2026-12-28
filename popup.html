@@ -200,7 +200,10 @@
         roleSearch.oninput = filterRoles;
 
         selectAll.onclick = () => {
-            [...roleList.children].filter(b => !b.hidden).forEach(b => b.classList.add("selected"));
+            const visible = [...roleList.children].filter(b => !b.hidden);
+            const allSelected = visible.every(b => b.classList.contains("selected"));
+            visible.forEach(b => b.classList.toggle("selected", !allSelected));
+            selectAll.textContent = allSelected ? "Select all" : "Deselect all";
         };
 
         document.querySelectorAll("body > button").forEach(b => b.addEventListener("click", showRoles));
