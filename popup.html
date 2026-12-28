@@ -20,7 +20,10 @@
     <button id="selectAll">Select all</button>
     <div id="roleList"></div>
 </div>
-
+<p>Locations</p>
+<input id="placeSearch" list="placeList" placeholder="Search city or country">
+<datalist id="placeList"></datalist>
+<div id="places"></div>
 
 <script>
 
@@ -78,6 +81,18 @@
 
     document.querySelectorAll("body > button").forEach(b => b.addEventListener("click", filterRoles));
 
+    const locations = ["Orlando, FL", "Miami, FL", "United States"];
+    locations.forEach(place => placeList.append(new Option(place)));
+
+    placeSearch.onchange = () => {
+        if (!locations.includes(placeSearch.value)) return;
+        if (places.textContent.includes(placeSearch.value)) return;
+        const chip = document.createElement("button");
+        chip.textContent = placeSearch.value + " ✕";
+        chip.onclick = () => chip.remove();
+        places.append(chip);
+        placeSearch.value = "";
+    };
 </script>
 
 
