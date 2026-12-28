@@ -84,22 +84,64 @@
             display: none !important;
         }
 
+        body.viewing {
+            max-width: 560px;
+            padding: 24px;
+        }
+
         #profileHeader {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 14px;
+        }
+
+        #profileHeader h2 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        #editProfile {
+            border: 0;
+            font-size: 18px;
+            margin: 0;
+            padding: 4px;
+        }
+
+        #profileGroups {
+            display: flex;
+            flex-wrap: wrap;
+            row-gap: 12px;
+        }
+
+        #profileGroups>div {
+            flex: 1 1 200px;
+        }
+
+        #profileGroups>div+div {
+            border-left: 1px solid #ddd;
+            margin-left: 16px;
+            padding-left: 16px;
         }
 
         #profileGroups h4 {
-            margin: 20px 0 8px;
+            font-size: 13px;
+            font-weight: normal;
+            color: #555;
+            margin: 10px 0 6px;
+        }
+
+        #profileGroups h4:first-child {
+            margin-top: 0;
         }
 
         .tag {
             display: inline-block;
             background: #dcc7fb;
-            border-radius: 8px;
-            padding: 9px 14px;
-            margin: 0 6px 8px 0;
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-size: 13px;
+            margin: 0 4px 4px 0;
         }
     </style>
 </head>
@@ -163,7 +205,7 @@
     <div id="profileView" hidden>
         <div id="profileHeader">
             <h2>Looking for</h2>
-            <button type="button" id="editProfile">✎ Edit</button>
+            <button type="button" id="editProfile" aria-label="Edit">✎</button>
         </div>
         <div id="profileGroups"></div>
     </div>
@@ -323,16 +365,16 @@
         // the words on each pick, without the ✕
         const textsOf = items => [...items].map(x => x.textContent.replace(" ✕", ""));
 
-        function addGroup(title, items) {
+        function addGroup(column, title, items) {
             if (items.length === 0) return;
             const heading = document.createElement("h4");
             heading.textContent = title;
-            profileGroups.append(heading);
+            column.append(heading);
             items.forEach(text => {
                 const tag = document.createElement("span");
                 tag.className = "tag";
                 tag.textContent = text;
-                profileGroups.append(tag);
+                column.append(tag);
             });
         }
 
@@ -345,15 +387,25 @@
             const types = textsOf(document.querySelectorAll("body > button.selected"));
             profileGroups.innerHTML = "";
 
-            addGroup("Job type", types.filter(t => t !== "Networking and Inspiration"));
-            if (!networkSection.hidden) addGroup("Networking and inspiration", textsOf(netPicked.children));
+            const jobColumn = document.createElement("div");
+            const netColumn = document.createElement("div");
+
+            addGroup(jobColumn, "Job type", types.filter(t => t !== "Networking and Inspiration"));
             if (!jobSection.hidden) {
                 if (!roleSection.hidden) {
-                    addGroup("Roles", textsOf([...roleList.querySelectorAll(".selected")].filter(b => !b.hidden)));
+                    addGroup(jobColumn, "Roles", textsOf([...roleList.querySelectorAll(".selected")].filter(b => !b.hidden)));
                 }
-                addGroup("Industries", noPref.checked ? ["Open to any industry"] : textsOf(liked.children));
-                addGroup("Locations", textsOf(places.children));
+                addGroup(jobColumn, "Industries", noPref.checked ? ["Open to any industry"] : textsOf(liked.children));
+                addGroup(jobColumn, "Locations", textsOf(places.children));
             }
+            if (!networkSection.hidden) {
+                const picks = textsOf(netPicked.children);
+                addGroup(netColumn, "Networking and inspiration", picks.length ? picks : ["Open to networking"]);
+            }
+
+            [jobColumn, netColumn].forEach(column => {
+                if (column.children.length) profileGroups.append(column);
+            });
             if (!profileGroups.children.length) profileGroups.textContent = "Nothing selected yet.";
 
             hasSaved = true;
