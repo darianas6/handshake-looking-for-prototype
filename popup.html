@@ -13,17 +13,62 @@
 <input id="search" list="majorList" placeholder="Search majors">
 <datalist id="majorList"></datalist>
 <div id="picked"></div>
+
+<div id="roleSection" hidden>
+    <p>Recommended roles</p>
+    <input id="roleSearch" placeholder="Search roles">
+    <button id="selectAll">Select all</button>
+    <div id="roleList"></div>
+</div>
+
+
 <script>
+
     const majors = ["Computer Science", "Marketing", "Finance"];
     majors.forEach(m => majorList.append(new Option(m)));
-
     search.onchange = () => {
         if (!majors.includes(search.value)) return;
+        if (picked.textContent.includes(search.value)) return;
         const chip = document.createElement("button");
         chip.textContent = search.value + " ✕";
         chip.onclick = () => chip.remove();
         picked.append(chip);
         search.value = "";
+    };
+
+    const rolesByMajor = {
+        "Computer Science": ["Software Engineer", "Software Engineer Intern"],
+        "Marketing": ["Marketing Coordinator", "Marketing Intern"],
+        "Finance": ["Financial Analyst", "Finance Intern"]
+    };
+
+    function showRoles() {
+        const names = [...picked.children].map(chip => chip.textContent.replace(" ✕", ""));
+        roleSection.hidden = names.length === 0;
+
+        // remember which roles were already selected
+        const chosen = [...roleList.querySelectorAll(".selected")].map(b => b.textContent);
+        roleList.innerHTML = "";
+
+        names.flatMap(name => rolesByMajor[name]).forEach(role => {
+            const button = document.createElement("button");
+            button.textContent = role;
+            if (chosen.includes(role)) button.classList.add("selected");
+            button.onclick = () => button.classList.toggle("selected");
+            roleList.append(button);
+        });
+        filterRoles();
+    }
+
+    function filterRoles() {
+        const text = roleSearch.value.toLowerCase();
+        [...roleList.children].forEach(b => b.hidden = !b.textContent.toLowerCase().includes(text));
+    }
+
+    roleSearch.oninput = filterRoles;
+
+    selectAll.onclick = () => {
+        [...roleList.children].filter(b => !b.hidden).forEach(b => b.classList.add("selected"));
     };
 </script>
 
