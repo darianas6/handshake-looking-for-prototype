@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Looking for</title>
     <style>
-        <style>* {
+        * {
             box-sizing: border-box;
         }
 
@@ -38,6 +38,7 @@
             font: inherit;
             font-size: 14px;
             background: white;
+            color: #111;
             border: 1px solid #ddd;
             border-radius: 8px;
             padding: 9px 14px;
@@ -47,7 +48,6 @@
 
         button.selected {
             background: #eaeaea;
-            color: #111;
             border-color: #ccc;
         }
 
@@ -80,22 +80,25 @@
             display: none !important;
         }
     </style>
-    </style>
 </head>
 
 <body>
     <h2>Looking for</h2>
+    <p>Changes you make here will also update your career interests, which we (and employers) use to match you with
+        opportunities.</p>
     <p>What are you looking for right now?</p>
     <button onclick="this.classList.toggle('selected')">Part-time job</button>
     <button onclick="this.classList.toggle('selected')">Full-time job</button>
     <button id="internButton" onclick="this.classList.toggle('selected')">Internship</button>
     <button id="campusButton" onclick="this.classList.toggle('selected')">Campus job</button>
-    <button onclick="this.classList.toggle('selected')">Networking and Inspiration</button>
+    <button id="networkButton" onclick="this.classList.toggle('selected')">Networking and Inspiration</button>
 
-    <p>Major</p>
-    <input id="search" list="majorList" placeholder="Search majors">
-    <datalist id="majorList"></datalist>
-    <div id="picked"></div>
+    <div id="majorSection">
+        <p>Major</p>
+        <input id="search" list="majorList" placeholder="Search majors">
+        <datalist id="majorList"></datalist>
+        <div id="picked"></div>
+    </div>
 
     <div id="roleSection" hidden>
         <p>Recommended roles</p>
@@ -163,7 +166,10 @@
             const names = [...picked.children].map(chip => chip.textContent.replace(" ✕", ""));
             const campus = campusButton.classList.contains("selected");
             const onlyCampus = campus && document.querySelectorAll("body > button.selected").length === 1;
-            roleSection.hidden = names.length === 0 && !campus;
+            const networkOnly = networkButton.classList.contains("selected")
+                && document.querySelectorAll("body > button.selected").length === 1;
+            majorSection.hidden = networkOnly;
+            roleSection.hidden = networkOnly || (names.length === 0 && !campus);
 
             // remember which roles were already selected
             const chosen = [...roleList.querySelectorAll(".selected")].map(b => b.textContent);
