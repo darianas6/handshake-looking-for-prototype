@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+<meta charset="UTF-8">
 <h2>Looking for</h2>
 <p>What are you looking for right now?</p>
 <button onclick="this.classList.toggle('selected')">Part-time job</button>
@@ -9,13 +10,21 @@
 <button onclick="this.classList.toggle('selected')">Networking and Inspiration</button>
 
 <p>Major</p>
-<select>
-    <option>Choose your major</option>
-    <option>Computer Science</option>
-</select>
+<input id="search" list="majorList" placeholder="Search majors">
+<datalist id="majorList"></datalist>
+<div id="picked"></div>
 <script>
     const majors = ["Computer Science", "Marketing", "Finance"];
-    majors.forEach(m => major.add(new Option(m)));
+    majors.forEach(m => majorList.append(new Option(m)));
+
+    search.onchange = () => {
+        if (!majors.includes(search.value)) return;
+        const chip = document.createElement("button");
+        chip.textContent = search.value + " ✕";
+        chip.onclick = () => chip.remove();
+        picked.append(chip);
+        search.value = "";
+    };
 </script>
 
 
