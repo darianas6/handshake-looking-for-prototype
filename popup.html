@@ -93,30 +93,41 @@
     <button id="campusButton" onclick="this.classList.toggle('selected')">Campus job</button>
     <button id="networkButton" onclick="this.classList.toggle('selected')">Networking and Inspiration</button>
 
-    <div id="majorSection">
-        <p>Major</p>
-        <input id="search" list="majorList" placeholder="Search majors">
-        <datalist id="majorList"></datalist>
-        <div id="picked"></div>
+    <div id="jobSection">
+        <h3>Job search</h3>
+        <div id="majorSection">
+            <p>Major</p>
+            <input id="search" list="majorList" placeholder="Search majors">
+            <datalist id="majorList"></datalist>
+            <div id="picked"></div>
+        </div>
+
+        <div id="roleSection" hidden>
+            <p>Recommended roles</p>
+            <input id="roleSearch" placeholder="Search roles">
+            <button id="selectAll">Select all</button>
+            <div id="roleList"></div>
+        </div>
+
+        <p>Top industries (up to 3)</p>
+        <label><input type="checkbox" id="noPref"> No preference</label><br>
+        <input id="likeSearch" list="industryList" placeholder="Search industries">
+        <div id="liked"></div>
+
+        <p>Exclude industries</p>
+        <input id="skipSearch" list="industryList" placeholder="Search industries to exclude">
+        <div id="skipped"></div>
+
+        <datalist id="industryList"></datalist>
+
     </div>
 
-    <div id="roleSection" hidden>
-        <p>Recommended roles</p>
-        <input id="roleSearch" placeholder="Search roles">
-        <button id="selectAll">Select all</button>
-        <div id="roleList"></div>
+    <div id="networkSection" hidden>
+        <h3>Networking and inspiration</h3>
+        <p>Industries you want to explore</p>
+        <input id="netSearch" list="industryList" placeholder="Search industries">
+        <div id="netPicked"></div>
     </div>
-
-    <p>Top industries (up to 3)</p>
-    <label><input type="checkbox" id="noPref"> No preference</label><br>
-    <input id="likeSearch" list="industryList" placeholder="Search industries">
-    <div id="liked"></div>
-
-    <p>Exclude industries</p>
-    <input id="skipSearch" list="industryList" placeholder="Search industries to exclude">
-    <div id="skipped"></div>
-
-    <datalist id="industryList"></datalist>
 
     <p>Locations</p>
     <input id="placeSearch" list="placeList" placeholder="Search city, state or country">
@@ -166,10 +177,11 @@
             const names = [...picked.children].map(chip => chip.textContent.replace(" ✕", ""));
             const campus = campusButton.classList.contains("selected");
             const onlyCampus = campus && document.querySelectorAll("body > button.selected").length === 1;
-            const networkOnly = networkButton.classList.contains("selected")
-                && document.querySelectorAll("body > button.selected").length === 1;
-            majorSection.hidden = networkOnly;
-            roleSection.hidden = networkOnly || (names.length === 0 && !campus);
+            const network = networkButton.classList.contains("selected");
+            const networkOnly = network && document.querySelectorAll("body > button.selected").length === 1;
+            networkSection.hidden = !network;
+            jobSection.hidden = networkOnly;
+            roleSection.hidden = names.length === 0 && !campus;
 
             // remember which roles were already selected
             const chosen = [...roleList.querySelectorAll(".selected")].map(b => b.textContent);
@@ -242,6 +254,18 @@
                 liked.innerHTML = "";
                 skipped.innerHTML = "";
             }
+        };
+
+        // ----- Networking industries -----
+        netSearch.onchange = () => {
+            const value = netSearch.value;
+            if (!industries.includes(value)) return;
+            netSearch.value = "";
+            if (netPicked.textContent.includes(value)) return;
+            const chip = document.createElement("button");
+            chip.textContent = value + " ✕";
+            chip.onclick = () => chip.remove();
+            netPicked.append(chip);
         };
 
         // ----- Locations -----
