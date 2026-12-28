@@ -20,10 +20,28 @@
     <button id="selectAll">Select all</button>
     <div id="roleList"></div>
 </div>
+
+<p>Top industries (up to 3)</p>
+<label><input type="checkbox" id="noPref"> No preference</label><br>
+<input id="likeSearch" list="industryList" placeholder="Search industries">
+<div id="liked"></div>
+
+<p>Exclude industries</p>
+<input id="skipSearch" list="industryList" placeholder="Search industries to exclude">
+<div id="skipped"></div>
+
+<datalist id="industryList"></datalist>
+
+
 <p>Locations</p>
 <input id="placeSearch" list="placeList" placeholder="Search city or country">
 <datalist id="placeList"></datalist>
 <div id="places"></div>
+
+<p>
+    <button type="button" id="cancel">Cancel</button>
+    <button type="button" id="save">Save</button>
+</p>
 
 <script>
 
@@ -87,11 +105,43 @@
     placeSearch.onchange = () => {
         if (!locations.includes(placeSearch.value)) return;
         if (places.textContent.includes(placeSearch.value)) return;
+        if (placeSearch.value === "United States") {
+            places.innerHTML = "";
+        } else if (places.textContent.includes("United States")) {
+            alert("You already selected all of the United States.");
+            placeSearch.value = "";
+            return;
+        }
         const chip = document.createElement("button");
         chip.textContent = placeSearch.value + " ✕";
         chip.onclick = () => chip.remove();
         places.append(chip);
         placeSearch.value = "";
+    };
+
+    const industries = ["Technology", "Healthcare", "Education", "Finance", "Retail", "Government"];
+    industries.forEach(i => industryList.append(new Option(i)));
+
+    function setupPicker(input, box, limit) {
+        input.onchange = () => {
+            const value = input.value;
+            if (!industries.includes(value)) return;
+            input.value = "";
+            if ((liked.textContent + skipped.textContent).includes(value)) return;
+            if (box.children.length >= limit) return alert("You can pick up to " + limit + ".");
+            const chip = document.createElement("button");
+            chip.textContent = value + " ✕";
+            chip.onclick = () => chip.remove();
+            box.append(chip);
+        };
+    }
+
+    setupPicker(likeSearch, liked, 3);
+    setupPicker(skipSearch, skipped, Infinity);
+
+    noPref.onchange = () => {
+        likeSearch.disabled = noPref.checked;
+        if (noPref.checked) liked.innerHTML = "";
     };
 </script>
 
